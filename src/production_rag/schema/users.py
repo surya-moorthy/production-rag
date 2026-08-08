@@ -12,3 +12,10 @@ class UserResponse(BaseModel):
     id : uuid.UUID
     username : str
     email : EmailStr
+
+class UserLoginRequest(BaseModel):
+    email : EmailStr
+    password : str
+
+class UserLoginResponse(BaseModel):
+    token : str
