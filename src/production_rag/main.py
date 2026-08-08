@@ -1,6 +1,7 @@
 import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
+from production_rag.routers.auth import router as auth_router
 from production_rag.routers.user import router as user_router
 from production_rag.db import Base, engine
 
@@ -13,6 +14,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+app.include_router(auth_router)
 app.include_router(user_router)
 
 def main():

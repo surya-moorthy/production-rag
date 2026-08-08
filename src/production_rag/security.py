@@ -6,6 +6,8 @@ from jose import jwt, JWTError, ExpiredSignatureError
 from dotenv import load_dotenv
 from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel
+from fastapi.security import OAuth2PasswordBearer
+from fastapi import Depends
 
 load_dotenv()
 
@@ -20,6 +22,8 @@ class JWTPayload(BaseModel):
     id : uuid.UUID
     email : str
     exp : datetime
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/login")
 
 def gen_salt() -> bytes:
     return bcrypt.gensalt(12)
@@ -44,13 +48,14 @@ def jwt_encode(user_id : uuid.UUID, user_email : str, expires_in_min : int = 30)
 
     return token
 
-def jwt_decode(token : str) -> JWTPayload:
+def get_current_user(token : str = Depends(oauth2_scheme)) -> JWTPayload:
     try:
         payload = jwt.decode(token, secret, algorithms=[algo])
         return JWTPayload(id=payload["id"], email=payload["email"], exp=payload["exp"])
 
-    except JWTError as e:
+    except ExpiredSignatureError:
+        raise ValueError("Token expired.")
+    
+    except JWTError:
         raise ValueError("Invalid token")
 
-    except ExpiredSignatureError as e:
-        raise ValueError("Token expired.")
